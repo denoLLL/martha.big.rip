@@ -1,0 +1,190 @@
+// =====================================================
+// НАСТРОЙКИ — МЕНЯЙ ТОЛЬКО ЭТОТ БЛОК
+// =====================================================
+const CONFIG = {
+  small: "сегодня особенный день",
+  heartText: "С днём рождения,\nМарта!",   // текст на сердечке (\n — перенос строки)
+  footer: "сделано с любовью",
+  music: "",                               // например "music/song.mp3" (пусто — без музыки)
+};
+
+// 12 друзей (по порядку: слева направо, потом ниже).
+//   name  — имя на кнопке
+//   wish  — текст поздравления
+//   video — путь к видео (только у кого есть)
+const FRIENDS = [
+  { name: "Илюха",      wish: "Hello World" },
+  { name: "Митяй",      wish: "Hello World" },
+  { name: "Евочка",     wish: "Hello World" },
+  { name: "Рурентий",   wish: "Hello World" },
+  { name: "Аня(толий)", wish: "Hello World" },
+  { name: "Олежа",      wish: "Дорогая Марта, мы с тобой не так долго знакомы, но я очень рад видеть тебя в своём окружении. Радостно понимать, что тебе тут нравится и очень комфортно. С уважением и честью желаю тебе хорошо провести свой день рождения и не забывать нас всех с праздником тебя" },
+  { name: "Серега",     wish: "В этот прекрасный день я хочу тебе пожелать, чтобы твоя улыбка никогда не спадала, ибо такой веселой и жизнерадостной девушки я никогда не встречал. И запомни твоя красивая улыбка делает мир лучше)" },
+  { name: "Хесус",      wish: "Мартуся с твоим прекрасным днем рождения, желаю тебе всего самого наилучшего, денюжу как ни как, чтобы в жизни у тебя всё было хорошо, чтобы не болела, да и не была бабкой варяащей, а так я все уже сказал рости большой и хорошей бро❤️" },
+  { name: "Владоска",   wish: "Hello World" },
+  { name: "Артуриттос", wish: "Hello World", video: "videos/video.mp4" },
+  { name: "Софочка",    wish: "Hello World" },
+  { name: "Максончик",  wish: "Hello World" },
+];
+// =====================================================
+
+
+const $ = (s) => document.querySelector(s);
+const TINTS = ["#ffe1ec", "#efe2ff", "#ffe6d9", "#fff3d6", "#dff5ec", "#ffdbe8"];
+
+// ---------- Тексты ----------
+$("#heartSmall").textContent = CONFIG.small;
+$("#heartText").textContent = CONFIG.heartText;
+$("#footer").textContent = CONFIG.footer;
+
+// ---------- Переключение страниц ----------
+function showPage(id) {
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === id));
+  window.scrollTo(0, 0);
+}
+
+// ---------- Сердечко ----------
+let opening = false;
+$("#heartBtn").addEventListener("click", () => {
+  if (opening) return;
+  opening = true;
+  $("#heartBtn").classList.add("pop");
+  confettiBurst();
+  startMusic();
+  setTimeout(() => {
+    showPage("pageFriends");
+    $("#heartBtn").classList.remove("pop");
+    opening = false;
+  }, 700);
+});
+$("#backBtn").addEventListener("click", () => showPage("pageHeart"));
+
+// ---------- Список друзей ----------
+FRIENDS.forEach((f, i) => {
+  const btn = document.createElement("button");
+  btn.className = "friend";
+  btn.style.setProperty("--tint", TINTS[i % TINTS.length]);
+  btn.style.animationDelay = i * 60 + "ms";
+  btn.innerHTML = `
+    <span class="friend-name"></span>
+    ${f.video ? '<span class="friend-badge">есть видео</span>' : ""}`;
+  btn.querySelector(".friend-name").textContent = f.name;
+  btn.addEventListener("click", () => openModal(f));
+  $("#friends").appendChild(btn);
+});
+
+// ---------- Окно с поздравлением ----------
+const video = $("#modalVideo");
+
+function setTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  $("#panelText").classList.toggle("active", name === "text");
+  $("#panelVideo").classList.toggle("active", name === "video");
+  if (name !== "video") video.pause();
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+function openModal(f) {
+  $("#modalName").textContent = f.name;
+  $("#modalWish").textContent = f.wish;
+
+  $("#tabs").classList.toggle("hidden", !f.video);
+  if (f.video) video.src = f.video;
+  else video.removeAttribute("src");
+  setTab("text");
+
+  $("#modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  confettiBurst(40);
+}
+
+function closeModal() {
+  video.pause();
+  $("#modal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+$("#modalClose").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+// ---------- Музыка ----------
+const music = $("#music");
+function startMusic() {
+  if (!CONFIG.music) return;
+  if (!music.src) { music.src = CONFIG.music; $("#musicBtn").classList.remove("hidden"); }
+  music.volume = 0.5;
+  music.play().then(() => $("#musicBtn").classList.add("playing")).catch(() => {});
+}
+$("#musicBtn").addEventListener("click", () => {
+  if (music.paused) startMusic();
+  else { music.pause(); $("#musicBtn").classList.remove("playing"); }
+});
+
+// ---------- Летающие сердечки на фоне ----------
+const FLOAT_ITEMS = ["\u2665\uFE0E"]; // ♥ обычным символом, не эмодзи
+setInterval(() => {
+  const el = document.createElement("span");
+  el.className = "floater";
+  el.textContent = FLOAT_ITEMS[Math.floor(Math.random() * FLOAT_ITEMS.length)];
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = 14 + Math.random() * 18 + "px";
+  el.style.animationDuration = 8 + Math.random() * 8 + "s";
+  el.style.setProperty("--drift", Math.random() * 100 - 50 + "px");
+  $("#floaters").appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}, 800);
+
+// ---------- Конфетти ----------
+const canvas = $("#confetti");
+const ctx = canvas.getContext("2d");
+const COLORS = ["#ffb6cf", "#f06292", "#ffd1e1", "#ecdcff", "#ffe1d6", "#ffffff"];
+let pieces = [];
+let animating = false;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+addEventListener("resize", resize);
+
+function confettiBurst(count = 140) {
+  for (let i = 0; i < count; i++) {
+    pieces.push({
+      x: innerWidth / 2, y: innerHeight / 2,
+      vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 13 - 4,
+      size: 6 + Math.random() * 7,
+      color: COLORS[i % COLORS.length],
+      rot: Math.random() * 360, vr: (Math.random() - 0.5) * 12,
+      heart: false,
+    });
+  }
+  if (!animating) loop();
+}
+
+function loop() {
+  animating = true;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  pieces.forEach((p) => {
+    p.vy += 0.35; p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rot * Math.PI) / 180);
+    if (p.heart) {
+      ctx.font = p.size * 2 + "px serif";
+      ctx.fillText("💗", 0, 0);
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    }
+    ctx.restore();
+  });
+  pieces = pieces.filter((p) => p.y < innerHeight + 50);
+  if (pieces.length) requestAnimationFrame(loop);
+  else { animating = false; ctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
