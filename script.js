@@ -67,7 +67,7 @@ FRIENDS.forEach((f, i) => {
   btn.style.animationDelay = i * 60 + "ms";
   btn.innerHTML = `
     <span class="friend-name"></span>
-    ${f.video ? '<span class="friend-badge">есть видео</span>' : ""}`;
+`;
   btn.querySelector(".friend-name").textContent = f.name;
   btn.addEventListener("click", () => openModal(f));
   $("#friends").appendChild(btn);
