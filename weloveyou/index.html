@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffd1e1">
+  <title>С Днюшечкой</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 29.6'%3E%3Cpath fill='%23f06292' d='M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="bg-floaters" id="floaters"></div>
+
+  <!-- ===== Страница 1: сердечко ===== -->
+  <section class="page page-heart active" id="pageHeart">
+    <button class="heart" id="heartBtn" aria-label="Открыть">
+      <svg viewBox="0 0 32 29.6" class="heart-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffb6cf"/>
+            <stop offset="1" stop-color="#f06292"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#hg)" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+      </svg>
+      <span class="heart-text" id="heartText"></span>
+    </button>
+    <p class="heart-hint">нажми на сердечко</p>
+  </section>
+
+  <!-- ===== Страница 2: друзья ===== -->
+  <section class="page page-friends" id="pageFriends">
+    <button class="back-btn" id="backBtn" aria-label="Назад">←</button>
+    <h1 class="title" style="margin-bottom: 16px">Мы тебя любим</h1>
+    <div class="friends" id="friends"></div>
+    <footer class="footer" id="footer"></footer>
+  </section>
+
+  <!-- ===== Окно с поздравлением ===== -->
+  <div class="modal" id="modal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+      <h2 class="modal-title" id="modalName"></h2>
+
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="text">Поздравление</button>
+        <button class="tab" data-tab="video">Видео</button>
+      </div>
+
+      <div class="tab-panel active" id="panelText">
+        <p class="wish" id="modalWish"></p>
+      </div>
+      <div class="tab-panel" id="panelVideo">
+        <video id="modalVideo" controls playsinline preload="metadata"></video>
+      </div>
+    </div>
+  </div>
+
+  <button class="music-btn hidden" id="musicBtn" aria-label="Музыка">🎵</button>
+  <audio id="music" loop></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
