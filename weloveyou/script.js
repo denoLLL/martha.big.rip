@@ -1,6 +1,3 @@
-// =====================================================
-// НАСТРОЙКИ — МЕНЯЙ ТОЛЬКО ЭТОТ БЛОК
-// =====================================================
 const CONFIG = {
   heartText: "С днём рождения,\nМарточка!",  // текст на сердечке (\n — перенос строки)
   footer: "",
@@ -22,11 +19,15 @@ const FRIENDS = [
   { name: "Евочка",     wish: "Hello World" },
   { name: "Серега",     wish: "В этот прекрасный день я хочу тебе пожелать, чтобы твоя улыбка никогда не спадала, ибо такой веселой и жизнерадостной девушки я никогда не встречал. И запомни твоя красивая улыбка делает мир лучше)" },
 
-  { name: "Аня(толий)", wish: "Hello World" },
+  { name: "Аня(толий)", wish: "родная, поздравляю тебя с днём рождения, всего тебе самого наилучшего, ты вообще огромная умничка, оч сильно тебя люблю 💗💗💗" },
   { name: "Хесус",      wish: "Мартуся с твоим прекрасным днем рождения, желаю тебе всего самого наилучшего, денюжу как ни как, чтобы в жизни у тебя всё было хорошо, чтобы не болела, да и не была бабкой варяащей, а так я все уже сказал рости большой и хорошей бро❤️" },
 
   { name: "Владоска",   wish: "Hello World" },
-  { name: "Максончик",  wish: "Hello World" },
+  {
+    name: "Максончик",
+    wish: "מזל טוב! מאחל לך את כל הטוב שבעולם, וחיים מאושרים! הרבה כסף",
+    translation: "С днём рождения! Желаю тебе всего самого лучшего в мире и счастливой жизни! Много денег",
+  },
 
   { name: "Софочка",    wish: "Hello World" },
   { name: "Артуриттос", wish: "Hello World", video: "videos/video.mp4" },
@@ -90,7 +91,16 @@ document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () 
 
 function openModal(f) {
   $("#modalName").textContent = f.name;
-  $("#modalWish").textContent = f.wish;
+
+  const wishEl = $("#modalWish");
+  wishEl.textContent = f.wish;
+  if (f.translation) {
+    const tr = document.createElement("span");
+    tr.textContent = ` (${f.translation})`;
+    tr.style.color = "#888";
+    tr.style.fontStyle = "italic";
+    wishEl.appendChild(tr);
+  }
 
   $("#tabs").classList.toggle("hidden", !f.video);
   if (f.video) video.src = f.video;
